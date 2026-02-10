@@ -4,7 +4,7 @@
 
 ## 🌐 Links
 
-*   **Live Demo**: [Click here to view live demo](https://clean-sweep-muthu-mnm.vercel.app/) *(Replace with your actual deployed URL)*
+
 *   **GitHub Repository**: [https://github.com/Muthu-mnm/Clean-Sweep](https://github.com/Muthu-mnm/Clean-Sweep)
 
 ## ✨ Key Features
