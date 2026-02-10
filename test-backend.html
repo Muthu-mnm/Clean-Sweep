@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #047857;
+        }
+        .success {
+            color: #059669;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc2626;
+            font-weight: bold;
+        }
+        pre {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌱 Clean-Sweep Backend Connection Test</h1>
+    
+    <div class="test-box">
+        <h2>Test 1: Health Check</h2>
+        <button onclick="testHealth()">Test Backend Health</button>
+        <div id="health-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Get Reports</h2>
+        <button onclick="testGetReports()">Fetch All Reports</button>
+        <div id="reports-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 3: Create Sample Report</h2>
+        <button onclick="testCreateReport()">Create Test Report</button>
+        <div id="create-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 4: Track Report</h2>
+        <input type="text" id="tracking-id" placeholder="Enter tracking ID (e.g., CS-20231129-1234)" style="padding: 8px; width: 300px;">
+        <button onclick="testTrackReport()">Track Report</button>
+        <div id="track-result"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        async function testHealth() {
+            const result = document.getElementById('health-result');
+            result.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                result.innerHTML = `
+                    <p class="success">✅ Backend is running!</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <p class="error">❌ Connection failed!</p>
+                    <p>Make sure backend is running on ${API_URL}</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        async function testGetReports() {
+            const result = document.getElementById('reports-result');
+            result.innerHTML = '<p>Fetching reports...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/reports`);
+                const data = await response.json();
+                result.innerHTML = `
+                    <p class="success">✅ Found ${data.reports.length} reports</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <p class="error">❌ Failed to fetch reports</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        async function testCreateReport() {
+            const result = document.getElementById('create-result');
+            result.innerHTML = '<p>Creating test report...</p>';
+            
+            const testReport = {
+                title: "Test Report from Web",
+                description: "This is a test report created from the connection test page",
+                location: "Test Location",
+                category: "littering",
+                image_url: null,
+                priority: 7,
+                priority_label: "High"
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/reports`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testReport)
+                });
+                const data = await response.json();
+                result.innerHTML = `
+                    <p class="success">✅ Report created successfully!</p>
+                    <p>Tracking ID: <strong>${data.report.tracking_id}</strong></p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <p class="error">❌ Failed to create report</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        async function testTrackReport() {
+            const result = document.getElementById('track-result');
+            const trackingId = document.getElementById('tracking-id').value.trim();
+            
+            if (!trackingId) {
+                result.innerHTML = '<p class="error">Please enter a tracking ID</p>';
+                return;
+            }
+            
+            result.innerHTML = '<p>Tracking report...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/reports/track/${trackingId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `
+                        <p class="success">✅ Report found!</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <p class="error">❌ ${data.detail || 'Report not found'}</p>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <p class="error">❌ Failed to track report</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        // Auto-test on load
+        window.onload = () => {
+            console.log('Backend test page loaded');
+            console.log('Backend URL:', API_URL);
+        };
+    </script>
+</body>
+</html>
