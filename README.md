@@ -4,7 +4,7 @@
 
 ## 🌐 Links
 
-
+*   **Live Demo**: [Click here to view live demo](https://clean-sweep-mobile-app-wire-frame.vercel.app/)
 *   **GitHub Repository**: [https://github.com/Muthu-mnm/Clean-Sweep](https://github.com/Muthu-mnm/Clean-Sweep)
 
 ## ✨ Key Features
